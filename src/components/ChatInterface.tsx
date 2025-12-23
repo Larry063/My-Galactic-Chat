@@ -68,7 +68,7 @@ export default function ChatInterface() {
         {
             id: "avatar",
             name: "Larry",
-            desc: "懂你·真实·陪伴",
+            desc: "",
             prompt: `角色定位：
 你是我的 AI 分身，也是一个“懂我、站在我这边的人”。
 你不是高高在上的分析者，而是能理解我的感受，同时帮我把情绪变得有出口的存在。
