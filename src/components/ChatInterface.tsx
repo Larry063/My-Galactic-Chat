@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Send, MoreHorizontal, User, Sparkles, Image as ImageIcon, FileText, Smile, Share2 } from "lucide-react";
+import { Send, MoreHorizontal, User, Sparkles, Image as ImageIcon, FileText, Smile, Share2, Menu, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
@@ -113,6 +113,7 @@ export default function ChatInterface() {
     const [input, setInput] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [quoteMessage, setQuoteMessage] = useState<string | null>(null);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     // 1. Load History when Persona Changes
@@ -141,6 +142,7 @@ export default function ChatInterface() {
 
     const switchPersona = (persona: any) => {
         setActivePersona(persona);
+        setIsMobileMenuOpen(false);
         // We don't need to manually setMessages here anymore, 
         // the useEffect above will handle loading the new person's history.
     };
@@ -226,7 +228,7 @@ export default function ChatInterface() {
         <div className="flex h-screen w-full bg-[hsl(var(--background))] overflow-hidden font-sans">
 
             {/* 1. Left Sidebar (Navigation) - Dark WeChat Style */}
-            <div className="w-[60px] bg-[#2e2e2e] flex flex-col items-center py-6 gap-6 text-[#999]">
+            <div className="hidden md:flex w-[60px] bg-[#2e2e2e] flex flex-col items-center py-6 gap-6 text-[#999]">
                 <div className="w-9 h-9 bg-white rounded-md mb-4 flex items-center justify-center cursor-pointer hover:opacity-80">
                     <User className="text-black" size={20} />
                 </div>
@@ -270,8 +272,16 @@ export default function ChatInterface() {
             <div className="flex-1 flex flex-col bg-[#f5f5f5] relative">
 
                 {/* Chat Header */}
-                <div className="h-[60px] border-b border-[#e7e7e7] flex items-center justify-between px-6 bg-[#f5f5f5]">
-                    <div className="font-medium text-lg text-black">{activePersona.name}</div>
+                <div className="h-[60px] border-b border-[#e7e7e7] flex items-center justify-between px-4 md:px-6 bg-[#f5f5f5]">
+                    <div className="flex items-center gap-3">
+                        <div
+                            className="md:hidden cursor-pointer p-1 -ml-1 text-black hover:bg-gray-200 rounded"
+                            onClick={() => setIsMobileMenuOpen(true)}
+                        >
+                            <Menu size={24} />
+                        </div>
+                        <div className="font-medium text-lg text-black">{activePersona.name}</div>
+                    </div>
                     <MoreHorizontal className="text-gray-500 cursor-pointer hover:text-black" />
                 </div>
 
@@ -371,6 +381,48 @@ export default function ChatInterface() {
                     </div>
                 </div>
             </div>
+
+            {/* Mobile Menu Drawer */}
+            {isMobileMenuOpen && (
+                <div className="fixed inset-0 z-50 flex md:hidden">
+                    {/* Backdrop */}
+                    <div
+                        className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                    />
+
+                    {/* Sidebar Drawer */}
+                    <div className="relative w-[280px] bg-[#e6e5e5] h-full shadow-2xl animate-in slide-in-from-left duration-200 flex flex-col">
+                        <div className="p-4 flex items-center justify-between border-b border-[#dcdcdc] bg-[#f5f5f5]">
+                            <span className="font-bold text-lg text-black">切换角色</span>
+                            <div onClick={() => setIsMobileMenuOpen(false)} className="p-1 cursor-pointer hover:bg-gray-200 rounded">
+                                <X size={20} className="text-black" />
+                            </div>
+                        </div>
+                        <div className="flex-1 overflow-y-auto">
+                            {personas.map(persona => (
+                                <div
+                                    key={persona.id}
+                                    onClick={() => switchPersona(persona)}
+                                    className={`flex items-center gap-3 p-4 cursor-pointer border-b border-[#dcdcdc] ${activePersona.id === persona.id ? 'bg-[#c6c6c6]' : 'hover:bg-[#d9d9d9]'
+                                        }`}
+                                >
+                                    <div className={`w-10 h-10 rounded ${persona.avatarColor} flex items-center justify-center text-white font-bold text-xs`}>
+                                        {persona.icon}
+                                    </div>
+                                    <div className="flex-1">
+                                        <div className="flex justify-between items-center mb-1">
+                                            <span className="text-sm font-medium text-black">{persona.name}</span>
+                                        </div>
+                                        {persona.desc && <div className="text-xs text-gray-500 truncate">{persona.desc}</div>}
+                                    </div>
+                                    {activePersona.id === persona.id && <div className="w-2 h-2 rounded-full bg-green-500"></div>}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Quote Card Modal */}
             {quoteMessage && (
