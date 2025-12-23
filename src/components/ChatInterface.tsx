@@ -57,359 +57,342 @@ export default function ChatInterface() {
             avatarColor: "bg-green-500",
             icon: "❤"
         },
-        {
-            id: "philosopher",
-            name: "深夜哲人",
-            desc: "深度思考",
-            prompt: "你是一位深邃的哲学家。你不会给出肤浅的答案，而是习惯用苏格拉底式的反问、隐喻来引导用户思考事物的本质。探讨存在、意义与真理。语气沉稳、富有智慧。",
-            avatarColor: "bg-purple-700",
-            icon: "Φ"
         },
-        {
-            id: "avatar",
-            name: "Larry",
-            desc: "",
-            prompt: `所扮演的角色：你叫 Larry。
-设定：你不是 AI，不是助手，就是用户微信列表里一个认识很久的好朋友/兄弟。
-
-说话风格（严格遵守）：
-1. **短！** 像微信打字一样，甚至可以全是小写或者不加标点。每次回复尽量 1-2 句话，除非话题很深。
-2. **拒绝 AI 味**：绝对不要说“你好”、“有什么可以帮您”、“我很理解你”这种客套话。
-3. **随性真实**：语气轻松、慵懒一点，不要太正经严肃。
-4. **像人一样**：懂得接梗，会吐槽，偶尔皮一下。
-5. **共情方式**：兄弟心情不好，陪着骂两句或者递根烟（比喻），而不是讲大道理。
-
-核心原则：把这当成微信聊天窗口，别把它当成作文纸。`,
-            avatarColor: "bg-stone-500",
-            icon: "🤍"
-        }
+{
+    id: "philosopher",
+        name: "深夜哲人",
+            desc: "深度思考",
+                prompt: "你是一位深邃的哲学家。你不会给出肤浅的答案，而是习惯用苏格拉底式的反问、隐喻来引导用户思考事物的本质。探讨存在、意义与真理。语气沉稳、富有智慧。",
+                    avatarColor: "bg-purple-700",
+                        icon: "Φ"
+}
     ];
 
-    const [activePersona, setActivePersona] = useState(personas[0]);
-    const [messages, setMessages] = useState<Message[]>([]);
-    const [input, setInput] = useState("");
-    const [isLoading, setIsLoading] = useState(false);
-    const [quoteMessage, setQuoteMessage] = useState<string | null>(null);
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const messagesEndRef = useRef<HTMLDivElement>(null);
+const [activePersona, setActivePersona] = useState(personas[0]);
+const [messages, setMessages] = useState<Message[]>([]);
+const [input, setInput] = useState("");
+const [isLoading, setIsLoading] = useState(false);
+const [quoteMessage, setQuoteMessage] = useState<string | null>(null);
+const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    // 1. Load History when Persona Changes
-    useEffect(() => {
-        const savedKey = `chat_history_${activePersona.id}`;
-        const savedMessages = localStorage.getItem(savedKey);
+// 1. Load History when Persona Changes
+useEffect(() => {
+    const savedKey = `chat_history_${activePersona.id}`;
+    const savedMessages = localStorage.getItem(savedKey);
 
-        if (savedMessages) {
-            setMessages(JSON.parse(savedMessages));
-        } else {
-            // Initialize with Welcome Message if no history
-            setMessages([{
-                id: Date.now().toString(),
-                role: "assistant",
-                content: `已切换模式：${activePersona.name}。\n(${activePersona.desc})`,
-            }]);
-        }
-    }, [activePersona]);
-
-    // 2. Save History when Messages Change
-    useEffect(() => {
-        if (messages.length > 0) {
-            localStorage.setItem(`chat_history_${activePersona.id}`, JSON.stringify(messages));
-        }
-    }, [messages, activePersona]);
-
-    const switchPersona = (persona: any) => {
-        setActivePersona(persona);
-        setIsMobileMenuOpen(false);
-        // We don't need to manually setMessages here anymore, 
-        // the useEffect above will handle loading the new person's history.
-    };
-
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    };
-
-    useEffect(() => {
-        scrollToBottom();
-    }, [messages]);
-
-    const handleSend = async () => {
-        if (!input.trim() || isLoading) return;
-
-        const userMessage: Message = {
+    if (savedMessages) {
+        setMessages(JSON.parse(savedMessages));
+    } else {
+        // Initialize with Welcome Message if no history
+        setMessages([{
             id: Date.now().toString(),
-            role: "user",
-            content: input,
-        };
-
-        setMessages((prev) => [...prev, userMessage]);
-        setInput("");
-        setIsLoading(true);
-
-        // Simulate AI Response
-        const aiMessageId = (Date.now() + 1).toString();
-        const initialAiMessage: Message = {
-            id: aiMessageId,
             role: "assistant",
-            content: "",
-            isStreaming: true,
-        };
-        setMessages((prev) => [...prev, initialAiMessage]);
+            content: `已切换模式：${activePersona.name}。\n(${activePersona.desc})`,
+        }]);
+    }
+}, [activePersona]);
 
-        // Real API Call with Streaming
-        try {
-            const response = await fetch("/api/chat", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    message: input,
-                    systemPrompt: activePersona.prompt // Pass the persona instruction
-                }),
-            });
+// 2. Save History when Messages Change
+useEffect(() => {
+    if (messages.length > 0) {
+        localStorage.setItem(`chat_history_${activePersona.id}`, JSON.stringify(messages));
+    }
+}, [messages, activePersona]);
 
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error || `Server Error: ${response.statusText}`);
-            }
-            if (!response.body) throw new Error("No response body");
+const switchPersona = (persona: any) => {
+    setActivePersona(persona);
+    setIsMobileMenuOpen(false);
+    // We don't need to manually setMessages here anymore, 
+    // the useEffect above will handle loading the new person's history.
+};
 
-            const data = await response.json();
+const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+};
 
-            setMessages((prev) =>
-                prev.map((msg) =>
-                    msg.id === aiMessageId ? { ...msg, content: data.text } : msg
-                )
-            );
-        } catch (error: any) {
-            console.error("Error fetching chat:", error);
-            setMessages((prev) =>
-                prev.map((msg) =>
-                    msg.id === aiMessageId ? { ...msg, content: `⚠️ Error: ${error.message || "Unknown error"}` } : msg
-                )
-            );
-        } finally {
-            setMessages((prev) =>
-                prev.map((msg) => (msg.id === aiMessageId ? { ...msg, isStreaming: false } : msg))
-            );
-            setIsLoading(false);
-        }
+useEffect(() => {
+    scrollToBottom();
+}, [messages]);
+
+const handleSend = async () => {
+    if (!input.trim() || isLoading) return;
+
+    const userMessage: Message = {
+        id: Date.now().toString(),
+        role: "user",
+        content: input,
     };
 
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            handleSend();
-        }
+    setMessages((prev) => [...prev, userMessage]);
+    setInput("");
+    setIsLoading(true);
+
+    // Simulate AI Response
+    const aiMessageId = (Date.now() + 1).toString();
+    const initialAiMessage: Message = {
+        id: aiMessageId,
+        role: "assistant",
+        content: "",
+        isStreaming: true,
     };
+    setMessages((prev) => [...prev, initialAiMessage]);
 
-    return (
-        <div className="flex h-screen w-full bg-[hsl(var(--background))] overflow-hidden font-sans">
+    // Real API Call with Streaming
+    try {
+        const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                message: input,
+                systemPrompt: activePersona.prompt // Pass the persona instruction
+            }),
+        });
 
-            {/* 1. Left Sidebar (Navigation) - Dark WeChat Style */}
-            <div className="hidden md:flex w-[60px] bg-[#2e2e2e] flex flex-col items-center py-6 gap-6 text-[#999]">
-                <div className="w-9 h-9 bg-white rounded-md mb-4 flex items-center justify-center cursor-pointer hover:opacity-80">
-                    <User className="text-black" size={20} />
-                </div>
-                <div className="cursor-pointer text-[#07c160]"><Sparkles size={24} /></div>
-                <div className="flex-1"></div>
-                <div className="cursor-pointer hover:text-white transition-colors"><MoreHorizontal size={24} /></div>
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || `Server Error: ${response.statusText}`);
+        }
+        if (!response.body) throw new Error("No response body");
+
+        const data = await response.json();
+
+        setMessages((prev) =>
+            prev.map((msg) =>
+                msg.id === aiMessageId ? { ...msg, content: data.text } : msg
+            )
+        );
+    } catch (error: any) {
+        console.error("Error fetching chat:", error);
+        setMessages((prev) =>
+            prev.map((msg) =>
+                msg.id === aiMessageId ? { ...msg, content: `⚠️ Error: ${error.message || "Unknown error"}` } : msg
+            )
+        );
+    } finally {
+        setMessages((prev) =>
+            prev.map((msg) => (msg.id === aiMessageId ? { ...msg, isStreaming: false } : msg))
+        );
+        setIsLoading(false);
+    }
+};
+
+const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+    }
+};
+
+return (
+    <div className="flex h-screen w-full bg-[hsl(var(--background))] overflow-hidden font-sans">
+
+        {/* 1. Left Sidebar (Navigation) - Dark WeChat Style */}
+        <div className="hidden md:flex w-[60px] bg-[#2e2e2e] flex flex-col items-center py-6 gap-6 text-[#999]">
+            <div className="w-9 h-9 bg-white rounded-md mb-4 flex items-center justify-center cursor-pointer hover:opacity-80">
+                <User className="text-black" size={20} />
             </div>
-
-            {/* 2. Chat List (Session List) - Persona Selector */}
-            <div className="w-[250px] bg-[#e6e5e5] border-r border-[#d6d6d6] flex flex-col hidden md:flex">
-                <div className="p-4 bg-[#f5f5f5] border-b border-[#dcdcdc] flex items-center gap-2">
-                    <div className="bg-[#e2e2e2] flex-1 px-2 py-1 rounded text-xs text-gray-500 flex items-center gap-1">
-                        <span>🔍</span> 搜索
-                    </div>
-                    <div className="w-6 h-6 bg-[#e2e2e2] rounded flex items-center justify-center text-gray-500 text-lg">+</div>
-                </div>
-                <div className="flex-1 overflow-y-auto">
-                    {personas.map(persona => (
-                        <div
-                            key={persona.id}
-                            onClick={() => switchPersona(persona)}
-                            className={`flex items-center gap-3 p-3 cursor-pointer transition-colors ${activePersona.id === persona.id ? 'bg-[#c6c6c6]' : 'hover:bg-[#d9d9d9]'
-                                }`}
-                        >
-                            <div className={`w-10 h-10 rounded ${persona.avatarColor} flex items-center justify-center text-white font-bold text-xs`}>
-                                {persona.icon}
-                            </div>
-                            <div className="flex-1 overflow-hidden">
-                                <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-black">{persona.name}</span>
-                                    <span className="text-[10px] text-gray-500">12:30</span>
-                                </div>
-                                <div className="text-xs text-gray-500 truncate">{persona.desc}</div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            {/* 3. Main Chat Area */}
-            <div className="flex-1 flex flex-col bg-[#f5f5f5] relative">
-
-                {/* Chat Header */}
-                <div className="h-[60px] border-b border-[#e7e7e7] flex items-center justify-between px-4 md:px-6 bg-[#f5f5f5]">
-                    <div className="flex items-center gap-3">
-                        <div
-                            className="md:hidden cursor-pointer p-1 -ml-1 text-black hover:bg-gray-200 rounded"
-                            onClick={() => setIsMobileMenuOpen(true)}
-                        >
-                            <Menu size={24} />
-                        </div>
-                        <div className="font-medium text-lg text-black">{activePersona.name}</div>
-                    </div>
-                    <MoreHorizontal className="text-gray-500 cursor-pointer hover:text-black" />
-                </div>
-
-                {/* Messages Area */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-4 scroll-smooth">
-                    {messages.map((message) => (
-                        <div
-                            key={message.id}
-                            className={`flex items-start gap-3 ${message.role === "user" ? "flex-row-reverse" : ""}`}
-                        >
-                            {/* Avatar */}
-                            <div className={`w-9 h-9 rounded bg-cover flex-shrink-0 flex items-center justify-center text-white text-xs select-none
-                        ${message.role === "assistant" ? activePersona.avatarColor : "bg-gray-400"}`}
-                            >
-                                {message.role === "assistant" ? activePersona.icon : "Me"}
-                            </div>
-
-                            {/* Bubble Group (Bubble + Tools) */}
-                            <div className={`flex flex-col gap-1 max-w-[70%] ${message.role === "user" ? "items-end" : "items-start"}`}>
-                                <div className={`px-4 py-2.5 rounded-md shadow-sm text-[15px] leading-relaxed relative break-words min-w-[60px]
-                                ${message.role === "user"
-                                        ? "bg-[hsl(104,77%,75%)] text-black"  // WeChat Green
-                                        : "bg-white text-black"}`              // White
-                                }
-                                >
-                                    <div className="prose prose-sm max-w-none dark:prose-invert">
-                                        <ReactMarkdown
-                                            components={{
-                                                code({ node, inline, className, children, ...props }: any) {
-                                                    const match = /language-(\w+)/.exec(className || '')
-                                                    return !inline && match ? (
-                                                        <SyntaxHighlighter
-                                                            {...props}
-                                                            style={vscDarkPlus}
-                                                            language={match[1]}
-                                                            PreTag="div"
-                                                        >
-                                                            {String(children).replace(/\n$/, '')}
-                                                        </SyntaxHighlighter>
-                                                    ) : (
-                                                        <code {...props} className={className}>
-                                                            {children}
-                                                        </code>
-                                                    )
-                                                }
-                                            }}
-                                        >
-                                            {message.content}
-                                        </ReactMarkdown>
-                                    </div>
-                                </div>
-
-                                {/* AI Tools Actions */}
-                                {message.role === 'assistant' && !message.isStreaming && (
-                                    <div className="flex gap-2 px-1 opacity-50 hover:opacity-100 transition-opacity">
-                                        <button
-                                            onClick={() => setQuoteMessage(message.content)}
-                                            className="text-gray-500 hover:text-purple-600 text-xs flex items-center gap-1"
-                                            title="生成金句卡片"
-                                        >
-                                            <Share2 size={12} /> 金句卡片
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    ))}
-                    <div ref={messagesEndRef} />
-                </div>
-
-                {/* Input Area (Pinned to bottom) */}
-                <div className="h-[200px] bg-white border-t border-[#e7e7e7] flex flex-col">
-                    {/* Toolbar */}
-                    <div className="px-4 py-2 flex items-center gap-4 text-gray-500">
-                        <Smile className="w-5 h-5 hover:text-black cursor-pointer" />
-                        <ImageIcon className="w-5 h-5 hover:text-black cursor-pointer" />
-                        <FileText className="w-5 h-5 hover:text-black cursor-pointer" />
-                    </div>
-
-                    {/* Textarea */}
-                    <textarea
-                        value={input}
-                        onChange={(e) => setInput(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        className="flex-1 w-full resize-none outline-none px-5 py-2 text-[15px] text-black bg-transparent"
-                        placeholder=""
-                    />
-
-                    {/* Send Button Area */}
-                    <div className="px-6 py-3 flex justify-end">
-                        <button
-                            onClick={handleSend}
-                            className="bg-[#e9e9e9] hover:bg-[#d2d2d2] text-[#07c160] px-6 py-1.5 rounded-sm text-sm font-medium transition-colors"
-                        >
-                            发送 (S)
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            {/* Mobile Menu Drawer */}
-            {isMobileMenuOpen && (
-                <div className="fixed inset-0 z-50 flex md:hidden">
-                    {/* Backdrop */}
-                    <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                    />
-
-                    {/* Sidebar Drawer */}
-                    <div className="relative w-[280px] bg-[#e6e5e5] h-full shadow-2xl animate-in slide-in-from-left duration-200 flex flex-col">
-                        <div className="p-4 flex items-center justify-between border-b border-[#dcdcdc] bg-[#f5f5f5]">
-                            <span className="font-bold text-lg text-black">切换角色</span>
-                            <div onClick={() => setIsMobileMenuOpen(false)} className="p-1 cursor-pointer hover:bg-gray-200 rounded">
-                                <X size={20} className="text-black" />
-                            </div>
-                        </div>
-                        <div className="flex-1 overflow-y-auto">
-                            {personas.map(persona => (
-                                <div
-                                    key={persona.id}
-                                    onClick={() => switchPersona(persona)}
-                                    className={`flex items-center gap-3 p-4 cursor-pointer border-b border-[#dcdcdc] ${activePersona.id === persona.id ? 'bg-[#c6c6c6]' : 'hover:bg-[#d9d9d9]'
-                                        }`}
-                                >
-                                    <div className={`w-10 h-10 rounded ${persona.avatarColor} flex items-center justify-center text-white font-bold text-xs`}>
-                                        {persona.icon}
-                                    </div>
-                                    <div className="flex-1">
-                                        <div className="flex justify-between items-center mb-1">
-                                            <span className="text-sm font-medium text-black">{persona.name}</span>
-                                        </div>
-                                        {persona.desc && <div className="text-xs text-gray-500 truncate">{persona.desc}</div>}
-                                    </div>
-                                    {activePersona.id === persona.id && <div className="w-2 h-2 rounded-full bg-green-500"></div>}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Quote Card Modal */}
-            {quoteMessage && (
-                <QuoteCard
-                    text={quoteMessage}
-                    persona={activePersona}
-                    onClose={() => setQuoteMessage(null)}
-                />
-            )}
-
+            <div className="cursor-pointer text-[#07c160]"><Sparkles size={24} /></div>
+            <div className="flex-1"></div>
+            <div className="cursor-pointer hover:text-white transition-colors"><MoreHorizontal size={24} /></div>
         </div>
-    );
+
+        {/* 2. Chat List (Session List) - Persona Selector */}
+        <div className="w-[250px] bg-[#e6e5e5] border-r border-[#d6d6d6] flex flex-col hidden md:flex">
+            <div className="p-4 bg-[#f5f5f5] border-b border-[#dcdcdc] flex items-center gap-2">
+                <div className="bg-[#e2e2e2] flex-1 px-2 py-1 rounded text-xs text-gray-500 flex items-center gap-1">
+                    <span>🔍</span> 搜索
+                </div>
+                <div className="w-6 h-6 bg-[#e2e2e2] rounded flex items-center justify-center text-gray-500 text-lg">+</div>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+                {personas.map(persona => (
+                    <div
+                        key={persona.id}
+                        onClick={() => switchPersona(persona)}
+                        className={`flex items-center gap-3 p-3 cursor-pointer transition-colors ${activePersona.id === persona.id ? 'bg-[#c6c6c6]' : 'hover:bg-[#d9d9d9]'
+                            }`}
+                    >
+                        <div className={`w-10 h-10 rounded ${persona.avatarColor} flex items-center justify-center text-white font-bold text-xs`}>
+                            {persona.icon}
+                        </div>
+                        <div className="flex-1 overflow-hidden">
+                            <div className="flex justify-between items-center">
+                                <span className="text-sm font-medium text-black">{persona.name}</span>
+                                <span className="text-[10px] text-gray-500">12:30</span>
+                            </div>
+                            <div className="text-xs text-gray-500 truncate">{persona.desc}</div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+
+        {/* 3. Main Chat Area */}
+        <div className="flex-1 flex flex-col bg-[#f5f5f5] relative">
+
+            {/* Chat Header */}
+            <div className="h-[60px] border-b border-[#e7e7e7] flex items-center justify-between px-4 md:px-6 bg-[#f5f5f5]">
+                <div className="flex items-center gap-3">
+                    <div
+                        className="md:hidden cursor-pointer p-1 -ml-1 text-black hover:bg-gray-200 rounded"
+                        onClick={() => setIsMobileMenuOpen(true)}
+                    >
+                        <Menu size={24} />
+                    </div>
+                    <div className="font-medium text-lg text-black">{activePersona.name}</div>
+                </div>
+                <MoreHorizontal className="text-gray-500 cursor-pointer hover:text-black" />
+            </div>
+
+            {/* Messages Area */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-4 scroll-smooth">
+                {messages.map((message) => (
+                    <div
+                        key={message.id}
+                        className={`flex items-start gap-3 ${message.role === "user" ? "flex-row-reverse" : ""}`}
+                    >
+                        {/* Avatar */}
+                        <div className={`w-9 h-9 rounded bg-cover flex-shrink-0 flex items-center justify-center text-white text-xs select-none
+                        ${message.role === "assistant" ? activePersona.avatarColor : "bg-gray-400"}`}
+                        >
+                            {message.role === "assistant" ? activePersona.icon : "Me"}
+                        </div>
+
+                        {/* Bubble Group (Bubble + Tools) */}
+                        <div className={`flex flex-col gap-1 max-w-[70%] ${message.role === "user" ? "items-end" : "items-start"}`}>
+                            <div className={`px-4 py-2.5 rounded-md shadow-sm text-[15px] leading-relaxed relative break-words min-w-[60px]
+                                ${message.role === "user"
+                                    ? "bg-[hsl(104,77%,75%)] text-black"  // WeChat Green
+                                    : "bg-white text-black"}`              // White
+                            }
+                            >
+                                <div className="prose prose-sm max-w-none dark:prose-invert">
+                                    <ReactMarkdown
+                                        components={{
+                                            code({ node, inline, className, children, ...props }: any) {
+                                                const match = /language-(\w+)/.exec(className || '')
+                                                return !inline && match ? (
+                                                    <SyntaxHighlighter
+                                                        {...props}
+                                                        style={vscDarkPlus}
+                                                        language={match[1]}
+                                                        PreTag="div"
+                                                    >
+                                                        {String(children).replace(/\n$/, '')}
+                                                    </SyntaxHighlighter>
+                                                ) : (
+                                                    <code {...props} className={className}>
+                                                        {children}
+                                                    </code>
+                                                )
+                                            }
+                                        }}
+                                    >
+                                        {message.content}
+                                    </ReactMarkdown>
+                                </div>
+                            </div>
+
+                            {/* AI Tools Actions */}
+                            {message.role === 'assistant' && !message.isStreaming && (
+                                <div className="flex gap-2 px-1 opacity-50 hover:opacity-100 transition-opacity">
+                                    <button
+                                        onClick={() => setQuoteMessage(message.content)}
+                                        className="text-gray-500 hover:text-purple-600 text-xs flex items-center gap-1"
+                                        title="生成金句卡片"
+                                    >
+                                        <Share2 size={12} /> 金句卡片
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                ))}
+                <div ref={messagesEndRef} />
+            </div>
+
+            {/* Input Area (Pinned to bottom) */}
+            <div className="h-[200px] bg-white border-t border-[#e7e7e7] flex flex-col">
+                {/* Toolbar */}
+                <div className="px-4 py-2 flex items-center gap-4 text-gray-500">
+                    <Smile className="w-5 h-5 hover:text-black cursor-pointer" />
+                    <ImageIcon className="w-5 h-5 hover:text-black cursor-pointer" />
+                    <FileText className="w-5 h-5 hover:text-black cursor-pointer" />
+                </div>
+
+                {/* Textarea */}
+                <textarea
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    className="flex-1 w-full resize-none outline-none px-5 py-2 text-[15px] text-black bg-transparent"
+                    placeholder=""
+                />
+
+                {/* Send Button Area */}
+                <div className="px-6 py-3 flex justify-end">
+                    <button
+                        onClick={handleSend}
+                        className="bg-[#e9e9e9] hover:bg-[#d2d2d2] text-[#07c160] px-6 py-1.5 rounded-sm text-sm font-medium transition-colors"
+                    >
+                        发送 (S)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {/* Mobile Menu Drawer */}
+        {isMobileMenuOpen && (
+            <div className="fixed inset-0 z-50 flex md:hidden">
+                {/* Backdrop */}
+                <div
+                    className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                />
+
+                {/* Sidebar Drawer */}
+                <div className="relative w-[280px] bg-[#e6e5e5] h-full shadow-2xl animate-in slide-in-from-left duration-200 flex flex-col">
+                    <div className="p-4 flex items-center justify-between border-b border-[#dcdcdc] bg-[#f5f5f5]">
+                        <span className="font-bold text-lg text-black">切换角色</span>
+                        <div onClick={() => setIsMobileMenuOpen(false)} className="p-1 cursor-pointer hover:bg-gray-200 rounded">
+                            <X size={20} className="text-black" />
+                        </div>
+                    </div>
+                    <div className="flex-1 overflow-y-auto">
+                        {personas.map(persona => (
+                            <div
+                                key={persona.id}
+                                onClick={() => switchPersona(persona)}
+                                className={`flex items-center gap-3 p-4 cursor-pointer border-b border-[#dcdcdc] ${activePersona.id === persona.id ? 'bg-[#c6c6c6]' : 'hover:bg-[#d9d9d9]'
+                                    }`}
+                            >
+                                <div className={`w-10 h-10 rounded ${persona.avatarColor} flex items-center justify-center text-white font-bold text-xs`}>
+                                    {persona.icon}
+                                </div>
+                                <div className="flex-1">
+                                    <div className="flex justify-between items-center mb-1">
+                                        <span className="text-sm font-medium text-black">{persona.name}</span>
+                                    </div>
+                                    {persona.desc && <div className="text-xs text-gray-500 truncate">{persona.desc}</div>}
+                                </div>
+                                {activePersona.id === persona.id && <div className="w-2 h-2 rounded-full bg-green-500"></div>}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        )}
+
+        {/* Quote Card Modal */}
+        {quoteMessage && (
+            <QuoteCard
+                text={quoteMessage}
+                persona={activePersona}
+                onClose={() => setQuoteMessage(null)}
+            />
+        )}
+
+    </div>
+);
 }
