@@ -1,6 +1,6 @@
 const https = require('https');
 
-const API_KEY = "AIzaSyBGJ8e9WQse-NlKKRkKh1HwC2aTBjsE-xY";
+const API_KEY = "--UR-API-KEY--";
 const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${API_KEY}`;
 
 https.get(url, (res) => {
