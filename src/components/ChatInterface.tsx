@@ -73,9 +73,7 @@ export default function ChatInterface() {
     const [isLoading, setIsLoading] = useState(false);
     const [quoteMessage, setQuoteMessage] = useState<string | null>(null);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [selectedImage, setSelectedImage] = useState<string | null>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
 
     // 1. Load History when Persona Changes
     useEffect(() => {
@@ -116,34 +114,17 @@ export default function ChatInterface() {
         scrollToBottom();
     }, [messages]);
 
-    const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setSelectedImage(reader.result as string);
-            };
-            reader.readAsDataURL(file);
-        }
-    };
-
     const handleSend = async () => {
-        if ((!input.trim() && !selectedImage) || isLoading) return;
-
-        const userContent = selectedImage
-            ? input ? `${input}\n[图片已发送]` : "[图片已发送]"
-            : input;
+        if (!input.trim() || isLoading) return;
 
         const userMessage: Message = {
             id: Date.now().toString(),
             role: "user",
-            content: userContent,
+            content: input,
         };
 
         setMessages((prev) => [...prev, userMessage]);
         setInput("");
-        const imageToSend = selectedImage; // storing ref to send
-        setSelectedImage(null); // clear immediately
         setIsLoading(true);
 
         // Simulate AI Response
@@ -162,9 +143,8 @@ export default function ChatInterface() {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    message: input || (selectedImage ? "请分析这张图片" : ""), // detailed caption if empty
-                    systemPrompt: activePersona.prompt, // Pass the persona instruction
-                    image: imageToSend
+                    message: input,
+                    systemPrompt: activePersona.prompt // Pass the persona instruction
                 }),
             });
 
@@ -335,35 +315,10 @@ export default function ChatInterface() {
                 <div className="h-[200px] bg-white border-t border-[#e7e7e7] flex flex-col">
                     {/* Toolbar */}
                     <div className="px-4 py-2 flex items-center gap-4 text-gray-500">
-                        <input
-                            type="file"
-                            ref={fileInputRef}
-                            hidden
-                            accept="image/*"
-                            onChange={handleImageSelect}
-                        />
                         <Smile className="w-5 h-5 hover:text-black cursor-pointer" />
-                        <ImageIcon
-                            className="w-5 h-5 hover:text-black cursor-pointer"
-                            onClick={() => fileInputRef.current?.click()}
-                        />
+                        <ImageIcon className="w-5 h-5 hover:text-black cursor-pointer" />
                         <FileText className="w-5 h-5 hover:text-black cursor-pointer" />
                     </div>
-
-                    {/* Image Preview */}
-                    {selectedImage && (
-                        <div className="px-5 py-2">
-                            <div className="relative inline-block">
-                                <img src={selectedImage} alt="Preview" className="h-20 w-auto rounded border border-gray-300" />
-                                <button
-                                    onClick={() => setSelectedImage(null)}
-                                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-0.5 shadow-md hover:bg-red-600"
-                                >
-                                    <X size={12} />
-                                </button>
-                            </div>
-                        </div>
-                    )}
 
                     {/* Textarea */}
                     <textarea
