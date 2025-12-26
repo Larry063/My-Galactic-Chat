@@ -11,26 +11,46 @@ const BASE_URL = "https://generativelanguage.googleapis.com";
 export async function POST(req: Request) {
     try {
         const API_KEY = process.env.GEMINI_API_KEY;
-        const { message, systemPrompt } = await req.json();
+        const { message, systemPrompt, image } = await req.json();
 
         if (!API_KEY) {
             return NextResponse.json({ error: "Missing API Key - Check .env.local" }, { status: 500 });
         }
 
-        // Construct the prompt with Persona
-        const finalPrompt = systemPrompt
+        // Determine Model: Use Flash for Images (Multimodal), Gemma 3 for Text (Smart)
+        const model = image ? "gemini-1.5-flash" : "gemma-3-27b-it";
+        const url = `${BASE_URL}/v1beta/models/${model}:generateContent?key=${API_KEY}`;
+
+        // Construct Parts
+        const parts: any[] = [];
+
+        // 1. Add System Prompt (Simulated for stateless/image requests)
+        const finalMessage = systemPrompt
             ? `[System Instruction: ${systemPrompt}]\n\nUser Message: ${message}`
             : message;
 
-        // Direct Fetch to Gemini API (Non-Streaming for Debugging)
-        // Switching to Gemma 3 27B IT model as requested.
-        const url = `${BASE_URL}/v1beta/models/gemma-3-27b-it:generateContent?key=${API_KEY}`;
+        parts.push({ text: finalMessage });
+
+        // 2. Add Image if present
+        if (image) {
+            // image format expected: "data:image/jpeg;base64,..."
+            // We need to strip the prefix for the API
+            const base64Data = image.split(",")[1];
+            const mimeType = image.split(";")[0].split(":")[1];
+
+            parts.push({
+                inline_data: {
+                    mime_type: mimeType,
+                    data: base64Data
+                }
+            });
+        }
 
         const response = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                contents: [{ parts: [{ text: finalPrompt }] }]
+                contents: [{ parts: parts }] // Note: Order matters, usually text then image or vice versa works
             })
         });
 
