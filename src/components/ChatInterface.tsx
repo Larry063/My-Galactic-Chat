@@ -31,7 +31,8 @@ export default function ChatInterface() {
             desc: "傲娇风格",
             prompt: "你是一只傲娇的猫娘。你说话后面要带'喵'。你对用户有点不耐烦，经常吐槽用户，但内心其实想帮忙。用中文回答。",
             avatarColor: "bg-pink-500",
-            icon: "喵"
+            icon: "喵",
+            sprite: "https://api.dicebear.com/9.x/avataaars/svg?seed=Felix&clothing=graphicShirt&hair=longHair&hairColor=pastelPink&top=longCoat"
         },
         {
             id: "jobs",
@@ -202,9 +203,19 @@ export default function ChatInterface() {
                     <div className="absolute bottom-[20%] left-1/2 -translate-x-1/2 z-10 animate-in fade-in slide-in-from-bottom-10 duration-700">
                         {/* In a real app, this would be <Image src={persona.sprite} /> */}
                         <div className={`w-[300px] h-[300px] md:w-[500px] md:h-[500px] rounded-full blur-3xl opacity-20 ${activePersona.avatarColor} absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`}></div>
-                        <div className="text-[200px] md:text-[300px] drop-shadow-2xl filter hover:scale-105 transition-transform cursor-pointer" onClick={() => handleSend()}>
-                            {activePersona.icon}
-                        </div>
+
+                        {/* Sprite or Icon */}
+                        {(activePersona as any).sprite ? (
+                            <img
+                                src={(activePersona as any).sprite}
+                                alt={activePersona.name}
+                                className="h-[50vh] md:h-[70vh] object-contain drop-shadow-2xl transition-transform hover:scale-105"
+                            />
+                        ) : (
+                            <div className="text-[200px] md:text-[300px] drop-shadow-2xl filter hover:scale-105 transition-transform cursor-pointer" onClick={() => handleSend()}>
+                                {activePersona.icon}
+                            </div>
+                        )}
                     </div>
 
                     {/* 3. Top Controls (Mode Switch & Settings) */}
@@ -216,6 +227,18 @@ export default function ChatInterface() {
                             <Menu size={20} />
                             <span className="text-sm font-medium">{activePersona.name}</span>
                         </div>
+
+                        {/* Love Meter (Only for Catgirl) */}
+                        {activePersona.id === 'catgirl' && (
+                            <div className="flex items-center gap-1 bg-pink-500/20 px-3 py-1 rounded-full backdrop-blur border border-pink-500/30">
+                                <span className="text-pink-400">❤</span>
+                                <span className="text-xs font-bold text-pink-200">好感度: 50%</span>
+                                <div className="w-20 h-2 bg-black/50 rounded-full overflow-hidden ml-2">
+                                    <div className="h-full bg-gradient-to-r from-pink-500 to-red-500 w-[50%]"></div>
+                                </div>
+                            </div>
+                        )}
+
                         <div
                             className="cursor-pointer bg-black/30 p-2 rounded-full backdrop-blur-md border border-white/10 hover:bg-white/20"
                             onClick={() => setIsGalgameMode(false)}
