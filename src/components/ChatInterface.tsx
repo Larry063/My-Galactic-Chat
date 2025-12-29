@@ -365,11 +365,13 @@ export default function ChatInterface() {
                                 <div className="font-medium text-lg text-black">{activePersona.name}</div>
                             </div>
                             <div className="flex gap-4">
-                                <Sparkles
-                                    className="text-gray-500 cursor-pointer hover:text-purple-600 transition-colors"
+                                <button
+                                    className="text-gray-500 hover:text-purple-600 transition-colors focus:outline-none"
                                     onClick={() => setIsGalgameMode(true)}
                                     title="进入沉浸模式"
-                                />
+                                >
+                                    <Sparkles className="cursor-pointer" />
+                                </button>
                                 <MoreHorizontal className="text-gray-500 cursor-pointer hover:text-black" />
                             </div>
                         </div>
