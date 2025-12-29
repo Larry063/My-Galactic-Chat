@@ -183,167 +183,310 @@ export default function ChatInterface() {
         }
     };
 
+    // Toggle Mode
+    const [isGalgameMode, setIsGalgameMode] = useState(true); // Default to Galgame for impact
+
+    // Get the latest message to display in Galgame mode
+    const latestMessage = messages.length > 0 ? messages[messages.length - 1] : null;
+
     return (
-        <div className="flex h-screen w-full bg-[hsl(var(--background))] overflow-hidden font-sans">
+        <div className="flex h-screen w-full bg-[#f5f5f5] overflow-hidden font-sans relative">
 
-            {/* 1. Left Sidebar (Navigation) - Dark WeChat Style */}
-            <div className="hidden md:flex w-[60px] bg-[#2e2e2e] flex flex-col items-center py-6 gap-6 text-[#999]">
-                <div className="w-9 h-9 bg-white rounded-md mb-4 flex items-center justify-center cursor-pointer hover:opacity-80">
-                    <User className="text-black" size={20} />
-                </div>
-                <div className="cursor-pointer text-[#07c160]"><Sparkles size={24} /></div>
-                <div className="flex-1"></div>
-                <div className="cursor-pointer hover:text-white transition-colors"><MoreHorizontal size={24} /></div>
-            </div>
+            {/* Galgame Mode Background & Layout */}
+            {isGalgameMode ? (
+                <div className={`absolute inset-0 transition-colors duration-500 ${activePersona.avatarColor} bg-opacity-10`}>
+                    {/* 1. Dynamic Background Layer */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent z-0 pointer-events-none" />
 
-            {/* 2. Chat List (Session List) - Persona Selector */}
-            <div className="w-[250px] bg-[#e6e5e5] border-r border-[#d6d6d6] flex flex-col hidden md:flex">
-                <div className="p-4 bg-[#f5f5f5] border-b border-[#dcdcdc] flex items-center gap-2">
-                    <div className="bg-[#e2e2e2] flex-1 px-2 py-1 rounded text-xs text-gray-500 flex items-center gap-1">
-                        <span>🔍</span> 搜索
-                    </div>
-                    <div className="w-6 h-6 bg-[#e2e2e2] rounded flex items-center justify-center text-gray-500 text-lg">+</div>
-                </div>
-                <div className="flex-1 overflow-y-auto">
-                    {personas.map(persona => (
-                        <div
-                            key={persona.id}
-                            onClick={() => switchPersona(persona)}
-                            className={`flex items-center gap-3 p-3 cursor-pointer transition-colors ${activePersona.id === persona.id ? 'bg-[#c6c6c6]' : 'hover:bg-[#d9d9d9]'
-                                }`}
-                        >
-                            <div className={`w-10 h-10 rounded ${persona.avatarColor} flex items-center justify-center text-white font-bold text-xs`}>
-                                {persona.icon}
-                            </div>
-                            <div className="flex-1 overflow-hidden">
-                                <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-black">{persona.name}</span>
-                                    <span className="text-[10px] text-gray-500">12:30</span>
-                                </div>
-                                <div className="text-xs text-gray-500 truncate">{persona.desc}</div>
-                            </div>
+                    {/* 2. Character Sprite Area (Placeholder) */}
+                    <div className="absolute bottom-[20%] left-1/2 -translate-x-1/2 z-10 animate-in fade-in slide-in-from-bottom-10 duration-700">
+                        {/* In a real app, this would be <Image src={persona.sprite} /> */}
+                        <div className={`w-[300px] h-[300px] md:w-[500px] md:h-[500px] rounded-full blur-3xl opacity-20 ${activePersona.avatarColor} absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`}></div>
+                        <div className="text-[200px] md:text-[300px] drop-shadow-2xl filter hover:scale-105 transition-transform cursor-pointer" onClick={() => handleSend()}>
+                            {activePersona.icon}
                         </div>
-                    ))}
-                </div>
-            </div>
+                    </div>
 
-            {/* 3. Main Chat Area */}
-            <div className="flex-1 flex flex-col bg-[#f5f5f5] relative">
-
-                {/* Chat Header */}
-                <div className="h-[60px] border-b border-[#e7e7e7] flex items-center justify-between px-4 md:px-6 bg-[#f5f5f5]">
-                    <div className="flex items-center gap-3">
+                    {/* 3. Top Controls (Mode Switch & Settings) */}
+                    <div className="absolute top-0 w-full p-4 flex justify-between items-center z-50 text-white/50 hover:text-white transition-colors">
                         <div
-                            className="md:hidden cursor-pointer p-1 -ml-1 text-black hover:bg-gray-200 rounded"
+                            className="cursor-pointer flex items-center gap-2 hover:bg-white/10 px-3 py-1 rounded-full backdrop-blur-md transition-all"
                             onClick={() => setIsMobileMenuOpen(true)}
                         >
-                            <Menu size={24} />
+                            <Menu size={20} />
+                            <span className="text-sm font-medium">{activePersona.name}</span>
                         </div>
-                        <div className="font-medium text-lg text-black">{activePersona.name}</div>
-                    </div>
-                    <MoreHorizontal className="text-gray-500 cursor-pointer hover:text-black" />
-                </div>
-
-                {/* Messages Area */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-4 scroll-smooth">
-                    {messages.map((message) => (
                         <div
-                            key={message.id}
-                            className={`flex items-start gap-3 ${message.role === "user" ? "flex-row-reverse" : ""}`}
+                            className="cursor-pointer bg-black/30 p-2 rounded-full backdrop-blur-md border border-white/10 hover:bg-white/20"
+                            onClick={() => setIsGalgameMode(false)}
+                            title="切换回微信模式"
                         >
-                            {/* Avatar */}
-                            <div className={`w-9 h-9 rounded bg-cover flex-shrink-0 flex items-center justify-center text-white text-xs select-none
-                        ${message.role === "assistant" ? activePersona.avatarColor : "bg-gray-400"}`}
-                            >
-                                {message.role === "assistant" ? activePersona.icon : "Me"}
+                            <User size={20} />
+                        </div>
+                    </div>
+
+                    {/* 4. Galgame Dialogue Box */}
+                    <div className="absolute bottom-6 left-4 right-4 md:left-24 md:right-24 z-50">
+                        <div className="bg-black/80 backdrop-blur-xl border border-white/10 rounded-2xl p-6 shadow-2xl relative">
+                            {/* Name Tag */}
+                            <div className="absolute -top-5 left-8">
+                                <span className={`px-6 py-1.5 rounded-t-lg font-bold text-white text-sm tracking-widest ${activePersona.avatarColor} shadow-lg shadow-${activePersona.avatarColor}/50`}>
+                                    {latestMessage?.role === 'user' ? 'ME' : activePersona.name}
+                                </span>
                             </div>
 
-                            {/* Bubble Group (Bubble + Tools) */}
-                            <div className={`flex flex-col gap-1 max-w-[70%] ${message.role === "user" ? "items-end" : "items-start"}`}>
-                                <div className={`px-4 py-2.5 rounded-md shadow-sm text-[15px] leading-relaxed relative break-words min-w-[60px]
-                                ${message.role === "user"
-                                        ? "bg-[hsl(104,77%,75%)] text-black"  // WeChat Green
-                                        : "bg-white text-black"}`              // White
-                                }
-                                >
-                                    <div className="prose prose-sm max-w-none dark:prose-invert">
+                            {/* Dialogue Text */}
+                            <div className="min-h-[80px] mb-4 text-white/90 text-lg md:text-xl font-medium leading-relaxed tracking-wide shadow-black drop-shadow-md">
+                                {isLoading && latestMessage?.role === 'user' ? (
+                                    <span className="animate-pulse italic text-white/50">正在思考...</span>
+                                ) : (
+                                    latestMessage ? (
                                         <ReactMarkdown
                                             components={{
                                                 code({ node, inline, className, children, ...props }: any) {
-                                                    const match = /language-(\w+)/.exec(className || '')
-                                                    return !inline && match ? (
-                                                        <SyntaxHighlighter
-                                                            {...props}
-                                                            style={vscDarkPlus}
-                                                            language={match[1]}
-                                                            PreTag="div"
-                                                        >
-                                                            {String(children).replace(/\n$/, '')}
-                                                        </SyntaxHighlighter>
-                                                    ) : (
-                                                        <code {...props} className={className}>
-                                                            {children}
-                                                        </code>
-                                                    )
+                                                    return <code className="bg-white/10 text-yellow-300 px-1 rounded" {...props}>{children}</code>
                                                 }
                                             }}
                                         >
-                                            {message.content}
+                                            {latestMessage.content}
                                         </ReactMarkdown>
-                                    </div>
-                                </div>
-
-                                {/* AI Tools Actions */}
-                                {message.role === 'assistant' && !message.isStreaming && (
-                                    <div className="flex gap-2 px-1 opacity-50 hover:opacity-100 transition-opacity">
-                                        <button
-                                            onClick={() => setQuoteMessage(message.content)}
-                                            className="text-gray-500 hover:text-purple-600 text-xs flex items-center gap-1"
-                                            title="生成金句卡片"
-                                        >
-                                            <Share2 size={12} /> 金句卡片
-                                        </button>
-                                    </div>
+                                    ) : (
+                                        <span className="text-white/40 italic">等待开始对话...</span>
+                                    )
                                 )}
                             </div>
+
+                            {/* Input Area (Merged into Dialogue Box) */}
+                            <div className="relative border-t border-white/10 pt-4 flex gap-4 items-center">
+                                <input
+                                    type="text"
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    onKeyDown={handleKeyDown}
+                                    placeholder="输入你的回答..."
+                                    className="flex-1 bg-transparent text-white placeholder-white/30 outline-none text-base font-light"
+                                />
+                                <button
+                                    onClick={handleSend}
+                                    disabled={isLoading || !input.trim()}
+                                    className="text-white/70 hover:text-white disabled:opacity-30 transition-colors"
+                                >
+                                    <Send size={20} />
+                                </button>
+                            </div>
                         </div>
-                    ))}
-                    <div ref={messagesEndRef} />
-                </div>
-
-                {/* Input Area (Pinned to bottom) */}
-                <div className="h-[200px] bg-white border-t border-[#e7e7e7] flex flex-col">
-                    {/* Toolbar */}
-                    <div className="px-4 py-2 flex items-center gap-4 text-gray-500">
-                        <Smile className="w-5 h-5 hover:text-black cursor-pointer" />
-                        <ImageIcon className="w-5 h-5 hover:text-black cursor-pointer" />
-                        <FileText className="w-5 h-5 hover:text-black cursor-pointer" />
                     </div>
 
-                    {/* Textarea */}
-                    <textarea
-                        value={input}
-                        onChange={(e) => setInput(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        className="flex-1 w-full resize-none outline-none px-5 py-2 text-[15px] text-black bg-transparent"
-                        placeholder=""
-                    />
-
-                    {/* Send Button Area */}
-                    <div className="px-6 py-3 flex justify-end">
-                        <button
-                            onClick={handleSend}
-                            className="bg-[#e9e9e9] hover:bg-[#d2d2d2] text-[#07c160] px-6 py-1.5 rounded-sm text-sm font-medium transition-colors"
+                </div>
+            ) : (
+                <>
+                    {/* --- Classic Mode Structure (WeChat Style) --- */}
+                    {/* 1. Left Sidebar (Navigation) - Hidden on Mobile */}
+                    <div className="hidden md:flex w-[60px] bg-[#2e2e2e] flex flex-col items-center py-6 gap-6 text-[#999]">
+                        <div
+                            className="w-9 h-9 bg-white rounded-md mb-4 flex items-center justify-center cursor-pointer hover:opacity-80 transition-transform hover:scale-105"
+                            onClick={() => setIsGalgameMode(true)}
+                            title="切换到 Galgame 模式"
                         >
-                            发送 (S)
-                        </button>
+                            <Sparkles className="text-purple-600" size={20} />
+                        </div>
+                        <div className="cursor-pointer text-[#07c160]"><Sparkles size={24} /></div>
+                        <div className="flex-1"></div>
+                        <div className="cursor-pointer hover:text-white transition-colors"><MoreHorizontal size={24} /></div>
                     </div>
-                </div>
-            </div>
 
-            {/* Mobile Menu Drawer */}
+                    {/* 2. Chat List (Session List) - Hidden on Mobile */}
+                    <div className="w-[250px] bg-[#e6e5e5] border-r border-[#d6d6d6] flex flex-col hidden md:flex">
+                        <div className="p-4 bg-[#f5f5f5] border-b border-[#dcdcdc] flex items-center gap-2">
+                            <div className="bg-[#e2e2e2] flex-1 px-2 py-1 rounded text-xs text-gray-500 flex items-center gap-1">
+                                <span>🔍</span> 搜索
+                            </div>
+                            <div className="w-6 h-6 bg-[#e2e2e2] rounded flex items-center justify-center text-gray-500 text-lg">+</div>
+                        </div>
+                        <div className="flex-1 overflow-y-auto">
+                            {personas.map(persona => (
+                                <div
+                                    key={persona.id}
+                                    onClick={() => switchPersona(persona)}
+                                    className={`flex items-center gap-3 p-3 cursor-pointer transition-colors ${activePersona.id === persona.id ? 'bg-[#c6c6c6]' : 'hover:bg-[#d9d9d9]'
+                                        }`}
+                                >
+                                    <div className={`w-10 h-10 rounded ${persona.avatarColor} flex items-center justify-center text-white font-bold text-xs`}>
+                                        {persona.icon}
+                                    </div>
+                                    <div className="flex-1 overflow-hidden">
+                                        <div className="flex justify-between items-center">
+                                            <span className="text-sm font-medium text-black">{persona.name}</span>
+                                            <span className="text-[10px] text-gray-500">12:30</span>
+                                        </div>
+                                        <div className="text-xs text-gray-500 truncate">{persona.desc}</div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* 3. Main Chat Area - Full Width on Mobile */}
+                    <div className="flex-1 flex flex-col bg-[#f5f5f5] relative w-full">
+
+                        {/* Chat Header */}
+                        <div className="h-[60px] border-b border-[#e7e7e7] flex items-center justify-between px-4 md:px-6 bg-[#f5f5f5] z-10">
+                            <div className="flex items-center gap-3">
+                                {/* Mobile Menu Toggle */}
+                                <div
+                                    className="md:hidden cursor-pointer p-1 -ml-1 text-black hover:bg-gray-200 rounded"
+                                    onClick={() => setIsMobileMenuOpen(true)}
+                                >
+                                    <Menu size={24} />
+                                </div>
+                                <div className="font-medium text-lg text-black">{activePersona.name}</div>
+                            </div>
+                            <div className="flex gap-4">
+                                <Sparkles
+                                    className="text-gray-500 cursor-pointer hover:text-purple-600 transition-colors"
+                                    onClick={() => setIsGalgameMode(true)}
+                                    title="进入沉浸模式"
+                                />
+                                <MoreHorizontal className="text-gray-500 cursor-pointer hover:text-black" />
+                            </div>
+                        </div>
+
+                        {/* Messages Area */}
+                        <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 scroll-smooth">
+                            {messages.map((message) => (
+                                <div
+                                    key={message.id}
+                                    className={`flex ${message.role === "user" ? "justify-end" : "justify-start"} gap-3`}
+                                >
+                                    {message.role === "assistant" && (
+                                        <div className={`w-9 h-9 rounded flex-shrink-0 flex items-center justify-center text-white text-xs font-bold shadow-sm ${activePersona.avatarColor}`}>
+                                            {activePersona.icon}
+                                        </div>
+                                    )}
+
+                                    <div className={`max-w-[85%] md:max-w-[70%] group relative ${message.role === "user"
+                                        ? "bg-[#95ec69] text-black" // WeChat Green
+                                        : "bg-white text-black ring-1 ring-black/5" // WeChat White
+                                        } px-3 py-2 rounded-[4px] shadow-sm text-sm leading-relaxed break-words`}>
+
+                                        {/* Message Bubble Arrow */}
+                                        <div className={`absolute top-3 w-2 h-2 transform rotate-45 ${message.role === 'user'
+                                            ? '-right-1 bg-[#95ec69]'
+                                            : '-left-1 bg-white'
+                                            }`}></div>
+
+                                        <div className="relative z-10">
+                                            <ReactMarkdown
+                                                components={{
+                                                    code({ node, inline, className, children, ...props }: any) {
+                                                        const match = /language-(\w+)/.exec(className || '')
+                                                        return !inline && match ? (
+                                                            <div className="text-xs my-2 rounded overflow-hidden shadow-sm border border-gray-100">
+                                                                <div className="bg-gray-100 px-2 py-1 text-gray-500 font-mono text-[10px] flex justify-between">
+                                                                    <span>{match[1]}</span>
+                                                                    <span className="cursor-pointer hover:text-blue-500">Copy</span>
+                                                                </div>
+                                                                <SyntaxHighlighter
+                                                                    {...props}
+                                                                    style={vscDarkPlus}
+                                                                    language={match[1]}
+                                                                    PreTag="div"
+                                                                    customStyle={{ margin: 0, borderRadius: 0, fontSize: '12px' }}
+                                                                >
+                                                                    {String(children).replace(/\n$/, '')}
+                                                                </SyntaxHighlighter>
+                                                            </div>
+                                                        ) : (
+                                                            <code {...props} className="bg-black/5 text-red-500 px-1 rounded font-mono text-xs">
+                                                                {children}
+                                                            </code>
+                                                        )
+                                                    }
+                                                }}
+                                            >
+                                                {message.content}
+                                            </ReactMarkdown>
+                                        </div>
+
+                                        {/* Share / Tools Button */}
+                                        {message.role === 'assistant' && !message.isStreaming && (
+                                            <div className="absolute -bottom-5 right-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <button
+                                                    onClick={() => setQuoteMessage(message.content)}
+                                                    className="text-gray-400 hover:text-purple-600 flex items-center gap-1 scale-75 origin-right"
+                                                    title="生成金句卡片"
+                                                >
+                                                    <Share2 size={14} />
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {message.role === "user" && (
+                                        <div className="w-9 h-9 rounded bg-gray-300 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                                            <User className="text-gray-600" size={20} />
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                            {isLoading && (
+                                <div className="flex gap-3">
+                                    <div className={`w-9 h-9 rounded flex items-center justify-center text-white text-xs font-bold ${activePersona.avatarColor}`}>
+                                        {activePersona.icon}
+                                    </div>
+                                    <div className="bg-white px-4 py-2 rounded-[4px] shadow-sm flex items-center gap-1">
+                                        <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"></div>
+                                        <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce delay-100"></div>
+                                        <div className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce delay-200"></div>
+                                    </div>
+                                </div>
+                            )}
+                            <div ref={messagesEndRef} />
+                        </div>
+
+                        {/* Input Area */}
+                        <div className="bg-[#f5f5f5] border-t border-[#e7e7e7] p-4 z-20">
+                            <div className="max-w-4xl mx-auto flex flex-col gap-2">
+                                {/* Toolbar */}
+                                <div className="flex gap-4 text-gray-500 px-2">
+                                    <Smile size={20} className="hidden md:block hover:text-gray-700 cursor-pointer" />
+                                    <ImageIcon size={20} className="hover:text-gray-700 cursor-pointer" />
+                                    <FileText size={20} className="hidden md:block hover:text-gray-700 cursor-pointer" />
+                                </div>
+
+                                <div className="bg-white rounded-xl shadow-sm border border-gray-200 flex items-center p-2 focus-within:ring-1 focus-within:ring-green-500 transition-shadow">
+                                    <input
+                                        type="text"
+                                        value={input}
+                                        onChange={(e) => setInput(e.target.value)}
+                                        onKeyDown={handleKeyDown}
+                                        placeholder="Type a message..."
+                                        className="flex-1 bg-transparent px-2 py-2 outline-none text-black min-w-0"
+                                        disabled={isLoading}
+                                    />
+                                    <button
+                                        onClick={handleSend}
+                                        disabled={isLoading || !input.trim()}
+                                        className={`p-2 rounded-lg transition-colors flex-shrink-0 ${input.trim()
+                                            ? "bg-[#07c160] text-white shadow-sm hover:bg-[#06ad56]"
+                                            : "bg-gray-100 text-gray-400 cursor-not-allowed"
+                                            }`}
+                                    >
+                                        <Send size={18} />
+                                    </button>
+                                </div>
+                                <div className="text-center text-xs text-gray-400 mt-1">
+                                    AI generated content may be inaccurate.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </>
+            )}
+
+            {/* Mobile Menu Drawer (Common for both modes) */}
             {isMobileMenuOpen && (
-                <div className="fixed inset-0 z-50 flex md:hidden">
+                <div className="fixed inset-0 z-[60] flex">
                     {/* Backdrop */}
                     <div
                         className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in"
@@ -383,15 +526,15 @@ export default function ChatInterface() {
                 </div>
             )}
 
-            {/* Quote Card Modal */}
-            {quoteMessage && (
+            {/* Quote Card Modal (Only visible in Classic Mode logic, conceptually) */}
+            {quoteMessage && !isGalgameMode && (
                 <QuoteCard
                     text={quoteMessage}
                     persona={activePersona}
                     onClose={() => setQuoteMessage(null)}
                 />
             )}
-
         </div>
     );
 }
+
